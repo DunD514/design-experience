@@ -1,0 +1,120 @@
+import pybullet as p
+import pybullet_data
+import time
+
+# ==================================
+# Connect to PyBullet
+# ==================================
+
+p.connect(p.GUI)
+
+p.setAdditionalSearchPath(
+    pybullet_data.getDataPath()
+)
+
+p.setGravity(0, 0, -9.81)
+
+# ==================================
+# Camera
+# ==================================
+
+p.resetDebugVisualizerCamera(
+    cameraDistance=4,
+    cameraYaw=45,
+    cameraPitch=-35,
+    cameraTargetPosition=[0, 0, 0]
+)
+
+# ==================================
+# Ground Plane
+# ==================================
+
+p.loadURDF("plane.urdf")
+
+# ==================================
+# Robot
+# ==================================
+
+robot = p.loadURDF(
+    "r2d2.urdf",
+    [0, 0, 0.1]
+)
+
+# ==================================
+# Wall Collision Shape
+# ==================================
+
+wall_collision = p.createCollisionShape(
+    shapeType=p.GEOM_BOX,
+    halfExtents=[2, 0.1, 0.5]
+)
+
+wall_visual_blue = p.createVisualShape(
+    shapeType=p.GEOM_BOX,
+    halfExtents=[2, 0.1, 0.5],
+    rgbaColor=[0, 0, 1, 1]
+)
+
+wall_visual_red = p.createVisualShape(
+    shapeType=p.GEOM_BOX,
+    halfExtents=[2, 0.1, 0.5],
+    rgbaColor=[1, 0, 0, 1]
+)
+
+# ==================================
+# Wall 1
+# ==================================
+
+p.createMultiBody(
+    baseMass=0,
+    baseCollisionShapeIndex=wall_collision,
+    baseVisualShapeIndex=wall_visual_blue,
+    basePosition=[2, 0, 0.5]
+)
+
+# ==================================
+# Wall 2
+# ==================================
+
+p.createMultiBody(
+    baseMass=0,
+    baseCollisionShapeIndex=wall_collision,
+    baseVisualShapeIndex=wall_visual_red,
+    basePosition=[-2, 0, 0.5]
+)
+
+# ==================================
+# Bottle
+# ==================================
+
+bottle_visual = p.createVisualShape(
+    shapeType=p.GEOM_CYLINDER,
+    radius=0.05,
+    length=0.25,
+    rgbaColor=[1, 0, 0, 1]
+)
+
+bottle_collision = p.createCollisionShape(
+    shapeType=p.GEOM_CYLINDER,
+    radius=0.05,
+    height=0.25
+)
+
+bottle = p.createMultiBody(
+    baseMass=1,
+    baseCollisionShapeIndex=bottle_collision,
+    baseVisualShapeIndex=bottle_visual,
+    basePosition=[1, 1, 0.125]
+)
+
+print("Bottle position:", [1, 1, 0.125])
+
+# ==================================
+# Simulation Loop
+# ==================================
+
+while True:
+
+    p.stepSimulation()
+
+    time.sleep(1 / 240)
